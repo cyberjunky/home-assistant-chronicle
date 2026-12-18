@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entityfilter import EntityFilter, convert_filter
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
@@ -254,13 +255,16 @@ def _register_services(hass: HomeAssistant) -> None:
         return {"excluded": [*domains], "deleted_rows": deleted, "deleted_attribute_sets": sets}
 
     hass.services.async_register(DOMAIN, SERVICE_FLUSH, flush)
-    hass.services.async_register(
+    # These delete history or change the options: admins only, as recorder.purge is
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_PURGE_ATTRIBUTES,
         purge_attributes,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_PURGE_ENTITIES,
         purge_entities,
@@ -272,7 +276,8 @@ def _register_services(hass: HomeAssistant) -> None:
         ),
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_EXCLUDE_ENTITIES,
         exclude_entities,
@@ -284,7 +289,8 @@ def _register_services(hass: HomeAssistant) -> None:
         ),
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_EXCLUDE_DOMAINS,
         exclude_domains,

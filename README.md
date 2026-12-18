@@ -131,6 +131,8 @@ WHERE s.time > now() - interval '1 day' GROUP BY 1 ORDER BY 2 DESC LIMIT 20;
 
 ## Actions
 
+All but `chronicle.flush` need an administrator when a user calls them, also through a script that user starts. Automations that run on their own triggers can use them as before.
+
 | Action | |
 |---|---|
 | `chronicle.flush` | Write the queue now |

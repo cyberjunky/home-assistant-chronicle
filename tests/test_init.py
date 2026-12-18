@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
 from custom_components.chronicle.const import DOMAIN
 
@@ -285,3 +288,30 @@ async def test_skip_attribute_only(hass: HomeAssistant, database, sql) -> None:
         r["state"] for r in await sql.fetch("SELECT state FROM chronicle.history ORDER BY time")
     ]
     assert states == ["on", "off"]
+
+
+@pytest.mark.parametrize(
+    ("service", "data"),
+    [
+        ("purge_entities", {"entity_id": ["sensor.a"]}),
+        ("purge_attributes", {}),
+        ("exclude_entities", {"entity_id": ["sensor.a"]}),
+        ("exclude_domains", {"domain": ["sensor"]}),
+    ],
+)
+async def test_destructive_actions_are_for_admins(
+    hass: HomeAssistant,
+    hass_admin_user: MockUser,
+    hass_read_only_user: MockUser,
+    service: str,
+    data: dict,
+) -> None:
+    assert await async_setup_component(hass, DOMAIN, {})
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN, service, data, blocking=True, context=Context(user_id=hass_read_only_user.id)
+        )
+    # An admin, and an automation (no user), get through to the action itself
+    for context in (Context(user_id=hass_admin_user.id), Context()):
+        with pytest.raises(HomeAssistantError, match="not connected to a database"):
+            await hass.services.async_call(DOMAIN, service, data, blocking=True, context=context)
