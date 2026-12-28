@@ -146,7 +146,8 @@ def _ssl_context(use_ssl: bool) -> ssl_module.SSLContext | bool:
     """SSL without certificate checks: the database is normally on the local network."""
     if not use_ssl:
         return False
-    context = ssl_module.create_default_context()
+    # Not create_default_context(): that reads the CA store from disk, in the event loop
+    context = ssl_module.SSLContext(ssl_module.PROTOCOL_TLS_CLIENT)
     context.check_hostname = False
     context.verify_mode = ssl_module.CERT_NONE
     return context

@@ -35,8 +35,10 @@ Any other PostgreSQL with TimescaleDB works too. The database must exist and hav
 
 ### HACS
 
-1. In HACS, open the menu (⋮) → **Custom repositories**, add `https://github.com/cyberjunky/home-assistant-chronicle` as an **Integration**.
-2. Install **Chronicle** and restart Home Assistant.
+1. Search for **Chronicle** in Marketplace (or HACS) and download it.
+2. Restart Home Assistant.
+
+Can't find it? Open the menu (⋮) → **Custom repositories**, add `https://github.com/cyberjunky/home-assistant-chronicle` as an **Integration**, and search again.
 
 ### Manual
 
